@@ -12,17 +12,13 @@ val appVersionName: String = rootProject.file("VERSION").readText().trim()
 require(Regex("^\\d+\\.\\d+\\.\\d+$").matches(appVersionName)) { "VERSION doit être au format X.Y.Z" }
 
 // versionCode = github.run_number en CI (toujours croissant), 1 en local.
-val appVersionCode: Int = providers.environmentVariable("EXIT_VERSION_CODE").orNull?.toIntOrNull() ?: 1
+val appVersionCode: Int = providers.environmentVariable("GITHUB_RUN_NUMBER").orNull?.toIntOrNull() ?: 1
 
 // Dépôt GitHub dont l'appli suit les releases (mises à jour in-app). Vide = désactivé.
 val updateRepo: String = (
     providers.gradleProperty("exitUpdateRepo").orNull
-        ?: providers.environmentVariable("EXIT_UPDATE_REPO").orNull
         ?: "Karelisio/Exit"
     ).trim()
-
-// Signature release : fournie par la CI (secrets GitHub) ou en local via les mêmes variables.
-val keystorePath: String? = providers.environmentVariable("EXIT_KEYSTORE_FILE").orNull
 
 android {
     namespace = "com.karelisio.exit"
@@ -37,17 +33,6 @@ android {
         buildConfigField("String", "UPDATE_REPO", "\"$updateRepo\"")
     }
 
-    signingConfigs {
-        if (keystorePath != null) {
-            create("release") {
-                storeFile = file(keystorePath)
-                storePassword = providers.environmentVariable("EXIT_KEYSTORE_PASSWORD").orNull
-                keyAlias = providers.environmentVariable("EXIT_KEY_ALIAS").orNull
-                keyPassword = providers.environmentVariable("EXIT_KEY_PASSWORD").orNull
-            }
-        }
-    }
-
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
@@ -57,7 +42,6 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.findByName("release")
         }
     }
 
