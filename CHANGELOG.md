@@ -3,6 +3,10 @@
 Chaque section `## X.Y.Z` devient le texte de la release GitHub correspondante, affiché dans l'appli
 au moment de la mise à jour.
 
+## 1.3.1
+
+- Build et publication via le workflow commun des applis (tests, lint et APK signé vérifiés avant chaque release).
+
 ## 1.3.0
 
 - Mode soirée : un budget de cigarettes fixé avant de sortir, compteur « 2 / 4 » sur l'accueil, le widget et la tuile.
