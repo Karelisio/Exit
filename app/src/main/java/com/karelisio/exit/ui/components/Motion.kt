@@ -157,8 +157,11 @@ class Haptics(context: Context) {
     fun success() {
         val vibrator = vibrator ?: return
         if (!vibrator.hasVibrator()) return
-        val ids = intArrayOf(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE, VibrationEffect.Composition.PRIMITIVE_CLICK)
-        val effect = if (vibrator.areAllPrimitivesSupported(*ids)) {
+        val supported = vibrator.areAllPrimitivesSupported(
+            VibrationEffect.Composition.PRIMITIVE_QUICK_RISE,
+            VibrationEffect.Composition.PRIMITIVE_CLICK,
+        )
+        val effect = if (supported) {
             VibrationEffect.startComposition()
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_QUICK_RISE, 0.5f)
                 .addPrimitive(VibrationEffect.Composition.PRIMITIVE_CLICK, 0.9f, 60)

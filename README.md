@@ -71,7 +71,7 @@ Ne commitez jamais le keystore : `*.jks`, `*.keystore` et `*.b64` sont ignorés 
 
 Le dépôt est public : les releases (et donc les APK) y sont publiées directement, sans dépôt
 séparé. Si le dépôt devenait privé, il faudrait publier les APK dans un dépôt public dédié, puis
-changer `EXIT_UPDATE_REPO` dans le workflow (ou `-PexitUpdateRepo=owner/repo`).
+passer `-PexitUpdateRepo=owner/repo` dans `gradle-args` du workflow.
 
 ### 2. Publier une version
 
@@ -79,24 +79,19 @@ Le fichier `VERSION` (à la racine, contenu `X.Y.Z`) est la **source unique de l
 `versionName` y est lu, et `versionCode` vaut le numéro de run GitHub Actions (toujours croissant).
 
 1. Modifier `VERSION` (par exemple `1.1.0`).
-2. Facultatif : ajouter une section `## 1.1.0` dans `CHANGELOG.md`. Sinon, le changelog reprend
-   les messages de commit depuis la release précédente.
+2. Ajouter une section `## 1.1.0` dans `CHANGELOG.md` (texte de la release).
 3. Pousser sur `main` (ou fusionner la pull request).
 
-À chaque push sur `main`, GitHub Actions lit `VERSION` :
-
-- si le tag `vX.Y.Z` n'existe pas encore, il construit l'APK signé, crée le tag et publie une
-  release GitHub avec l'APK `exit-X.Y.Z.apk` et le changelog ;
-- si le tag existe déjà, il construit seulement l'APK (vérification), téléchargeable dans les
-  artefacts du run.
-
-Les autres branches lancent les tests et un build de vérification. L'appli installée détecte la
+La CI est celle de [Karelisio/ci-android](https://github.com/Karelisio/ci-android) : chaque pull
+request lance tests, lint et APK signé (check requis `android / valide`). À la fusion sur `main`,
+si le tag `vX.Y.Z` n'existe pas encore, l'APK vert de la PR est publié tel quel dans une release
+GitHub (`Exit-vX.Y.Z.apk` et la section du changelog) ; sinon rien n'est publié. L'appli installée détecte la
 nouvelle release au lancement suivant (au plus toutes les 6 h, ou tout de suite via Réglages →
 Version).
 
 ### 3. Première installation
 
-1. Ouvrir la dernière release du dépôt depuis le téléphone et télécharger `exit-X.Y.Z.apk`.
+1. Ouvrir la dernière release du dépôt depuis le téléphone et télécharger `Exit-vX.Y.Z.apk`.
 2. Autoriser le navigateur (ou le gestionnaire de fichiers) à installer des applis inconnues.
 3. Ouvrir Exit : l'onboarding présente l'appli, demande la configuration, puis chaque autorisation
    (une page chacune), avec une coche animée dès qu'elle est accordée.

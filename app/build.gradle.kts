@@ -12,7 +12,8 @@ val appVersionName: String = rootProject.file("VERSION").readText().trim()
 require(Regex("^\\d+\\.\\d+\\.\\d+$").matches(appVersionName)) { "VERSION doit être au format X.Y.Z" }
 
 // versionCode = github.run_number en CI (toujours croissant), 1 en local.
-val appVersionCode: Int = providers.environmentVariable("EXIT_VERSION_CODE").orNull?.toIntOrNull() ?: 1
+val appVersionCode: Int = (providers.environmentVariable("EXIT_VERSION_CODE").orNull
+    ?: providers.environmentVariable("GITHUB_RUN_NUMBER").orNull)?.toIntOrNull() ?: 1
 
 // Dépôt GitHub dont l'appli suit les releases (mises à jour in-app). Vide = désactivé.
 val updateRepo: String = (
