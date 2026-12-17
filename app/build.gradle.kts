@@ -149,10 +149,3 @@ tasks.withType<Test>().configureEach {
     // Miroir Maven optionnel pour les jars Android téléchargés par Robolectric.
     providers.gradleProperty("robolectricRepoUrl").orNull?.let { systemProperty("robolectric.dependency.repo.url", it) }
 }
-
-// TEMPORAIRE : affiche le rapport lint complet dans le log de la CI.
-val printLintReport = tasks.register("printLintReport") {
-    val report = layout.buildDirectory.file("intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt")
-    doLast { println(report.get().asFile.takeIf { it.exists() }?.readText() ?: "rapport lint absent") }
-}
-tasks.matching { it.name == "lintDebug" }.configureEach { finalizedBy(printLintReport) }

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
+import android.os.Build
 import android.util.Log
 import androidx.core.content.edit
 import java.io.File
@@ -278,7 +279,13 @@ class UpdateManager(
     }
 
     private fun verify(apk: File) {
-        val archive = context.packageManager.getPackageArchiveInfo(apk.path, PackageManager.PackageInfoFlags.of(0))
+        val pm = context.packageManager
+        val archive = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            pm.getPackageArchiveInfo(apk.path, PackageManager.PackageInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getPackageArchiveInfo(apk.path, 0)
+        }
         if (archive == null || archive.packageName != context.packageName) throw IOException(str(R.string.update_ce_fichier_n_est_pas))
     }
 
