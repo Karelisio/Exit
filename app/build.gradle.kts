@@ -76,6 +76,12 @@ android {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
 
+    lint {
+        // Liste complète des problèmes dans le log de la CI.
+        textReport = true
+        textOutput = file("stdout")
+    }
+
     testOptions {
         // Tests Robolectric : rendu réel des écrans Compose sur la JVM.
         unitTests.isIncludeAndroidResources = true
