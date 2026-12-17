@@ -8,6 +8,7 @@ import com.karelisio.exit.domain.rationale
 import com.karelisio.exit.domain.detail
 import com.karelisio.exit.str
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -50,6 +51,17 @@ class ExitNotifications(private val context: Context) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED &&
             manager.areNotificationsEnabled()
 
+    // Seul point d'envoi : l'autorisation est vérifiée ici (lint ne suit pas canPost()).
+    @SuppressLint("MissingPermission")
+    private fun post(id: Int, notification: android.app.Notification) {
+        if (!canPost()) return
+        try {
+            manager.notify(id, notification)
+        } catch (_: SecurityException) {
+            // Autorisation retirée entre la vérification et l'envoi.
+        }
+    }
+
     private fun openApp(destination: String? = null, requestCode: Int = 0): PendingIntent {
         val intent = Intent(context, MainActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -82,7 +94,7 @@ class ExitNotifications(private val context: Context) {
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .build()
-        manager.notify(ID_NEXT, notification)
+        post(ID_NEXT, notification)
     }
 
     fun cancelNextAllowed() = manager.cancel(ID_NEXT)
@@ -97,7 +109,7 @@ class ExitNotifications(private val context: Context) {
             .setContentIntent(openApp(MainActivity.DEST_PROGRESS, REQ_PROGRESS))
             .setAutoCancel(true)
             .build()
-        manager.notify(ID_MILESTONE, notification)
+        post(ID_MILESTONE, notification)
     }
 
     fun showPlanAdjusted(message: String) {
@@ -110,7 +122,7 @@ class ExitNotifications(private val context: Context) {
             .setContentIntent(openApp(MainActivity.DEST_PLAN, REQ_PLAN))
             .setAutoCancel(true)
             .build()
-        manager.notify(ID_PLAN, notification)
+        post(ID_PLAN, notification)
     }
 
     fun showRiskReminder(hour: Int, trigger: com.karelisio.exit.domain.Trigger?, plan: String?) {
@@ -129,7 +141,7 @@ class ExitNotifications(private val context: Context) {
             .addAction(R.drawable.ic_sos, str(R.string.shortcut_sos), openApp(MainActivity.DEST_SOS, REQ_SOS))
             .setAutoCancel(true)
             .build()
-        manager.notify(ID_RISK, notification)
+        post(ID_RISK, notification)
     }
 
     fun showWeeklyReview(review: com.karelisio.exit.domain.WeeklyReview) {
@@ -148,7 +160,7 @@ class ExitNotifications(private val context: Context) {
             .setContentIntent(openApp(MainActivity.DEST_REVIEW, REQ_REVIEW))
             .setAutoCancel(true)
             .build()
-        manager.notify(ID_REVIEW, notification)
+        post(ID_REVIEW, notification)
     }
 
     fun showUpdateAvailable(version: String) {
@@ -160,7 +172,7 @@ class ExitNotifications(private val context: Context) {
             .setContentIntent(openApp())
             .setAutoCancel(true)
             .build()
-        manager.notify(ID_UPDATE, notification)
+        post(ID_UPDATE, notification)
     }
 
     companion object {

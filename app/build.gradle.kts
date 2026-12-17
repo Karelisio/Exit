@@ -76,12 +76,6 @@ android {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
 
-    lint {
-        // Liste complète des problèmes dans le log de la CI.
-        textReport = true
-        textOutput = file("stdout")
-    }
-
     testOptions {
         // Tests Robolectric : rendu réel des écrans Compose sur la JVM.
         unitTests.isIncludeAndroidResources = true
@@ -155,3 +149,10 @@ tasks.withType<Test>().configureEach {
     // Miroir Maven optionnel pour les jars Android téléchargés par Robolectric.
     providers.gradleProperty("robolectricRepoUrl").orNull?.let { systemProperty("robolectric.dependency.repo.url", it) }
 }
+
+// TEMPORAIRE : affiche le rapport lint complet dans le log de la CI.
+val printLintReport = tasks.register("printLintReport") {
+    val report = layout.buildDirectory.file("intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt")
+    doLast { println(report.get().asFile.takeIf { it.exists() }?.readText() ?: "rapport lint absent") }
+}
+tasks.matching { it.name == "lintDebug" }.configureEach { finalizedBy(printLintReport) }
